@@ -23,9 +23,13 @@ const ok = (c, m) => { console.log((c ? 'עבר  ' : 'נכשל ') + m); if (!c) 
   ok(/Tadao Ando/.test(await p.locator('.card .ptext').nth(3).evaluate((e) => e.textContent)), 'סינתזה שנכתבה ביד נכנסת לפרומפט');
   await p.locator('.chip', { hasText: 'בטון' }).click();
   const after = await p.locator('.card .ptext').nth(3).evaluate((e) => e.textContent);
-  ok(after !== before && /board-formed concrete, visible formwork/.test(after), 'תגית משנה את הפרומפט מיד, בלי לחיצה');
+  ok(after !== before && /בטון גולמי בתבנית קרשים/.test(after), 'תגית משנה את הפרומפט מיד, בלי לחיצה');
+  ok(/[\u0590-\u05ff]/.test(after) && !/interior|Shot on/.test(after), 'ברירת המחדל: פרומפט בעברית');
   await p.locator('.card .copy').nth(3).click();
   ok((await p.evaluate(() => navigator.clipboard.readText())) === after, 'העתקה מעתיקה את הפרומפט המלא');
+  await p.locator('.lang .chip', { hasText: 'English' }).click();
+  ok(/living room interior.*board-formed concrete, visible formwork/.test(await p.locator('.card .ptext').nth(3).evaluate((e) => e.textContent)), 'מתג השפה מחליף לאנגלית');
+  await p.locator('.lang .chip', { hasText: 'עברית' }).click();
   ok(await p.locator('.namebox .voice').count() === 1, 'שדה השם: כפתור הקלטה');
   await p.locator('.card .ptext').nth(0).click();
   ok(await p.locator('.sheet textarea').count() === 1 && await p.locator('.sheet .voice').count() === 1, 'עריכת פרומפט: שדה וכפתור הקלטה');

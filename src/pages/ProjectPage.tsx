@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ENGINES, GROUPS, STYLES, TAGS, TAG_GROUPS, styleById, type EngineId } from '../data/styles';
-import { buildPrompt, poem, progress, promptOf, tension, tensionLine, title, type Project } from '../logic/prompt';
+import { computed, overrideKey, poem, progress, promptOf, tension, tensionLine, title, type Lang, type Project } from '../logic/prompt';
 import { AxisBars, Icon, ImageDrop, Voice, copy } from '../components/bits';
 import { update, useStore } from '../store';
 
@@ -10,13 +10,17 @@ export default function ProjectPage({ id }: { id?: string }) {
   const [active, setActive] = useState<string>('');
   const [open, setOpen] = useState<EngineId | null>(null);
   const [copied, setCopied] = useState('');
+  const [lang, setLangState] = useState<Lang>(() => (localStorage.getItem('aps_lang') === 'en' ? 'en' : 'he'));
+  const setLang = (l: Lang) => { setLangState(l); localStorage.setItem('aps_lang', l); };
+  const dir = lang === 'he' ? 'rtl' : 'ltr';
+  const key = overrideKey(lang);
   if (!p) return <div className="empty"><h1>{loaded ? 'הפרויקט לא נמצא' : 'טוען מהענן'}</h1>{loaded && <a className="btn primary" href="#/studio">חזרה לסטודיו</a>}</div>;
 
   const set = (patch: Partial<Project>, now = false) => update(p.id, patch, now);
-  const setOut = (e: EngineId, patch: { prompt?: string; image?: string }) => set({ outputs: { ...p.outputs, [e]: { ...p.outputs[e], ...patch } } }, 'image' in patch);
+  const setOut = (e: EngineId, patch: { prompt?: string; promptHe?: string; image?: string }) => set({ outputs: { ...p.outputs, [e]: { ...p.outputs[e], ...patch } } }, 'image' in patch);
   const flash = (k: string) => { setCopied(k); window.setTimeout(() => setCopied(''), 1400); };
-  const doCopy = async (e: EngineId) => { if (await copy(promptOf(e, p))) flash(e); };
-  const copyAll = async () => { if (await copy(ENGINES.map((e) => `${e.he}\n${promptOf(e.id, p)}`).join('\n\n'))) flash('all'); };
+  const doCopy = async (e: EngineId) => { if (await copy(promptOf(e, p, lang))) flash(e); };
+  const copyAll = async () => { if (await copy(ENGINES.map((e) => `${e.he}\n${promptOf(e.id, p, lang)}`).join('\n\n'))) flash('all'); };
   const t = tension(p.styleA, p.styleB), pr = progress(p);
   const pair = [styleById(p.styleA)?.he, styleById(p.styleB)?.he].filter(Boolean).join(' × ');
   const lines = poem(p);
@@ -34,6 +38,10 @@ export default function ProjectPage({ id }: { id?: string }) {
           {pair ? <><b>{pair}</b>{p.styleA && p.styleB && p.styleA !== p.styleB && <> · מתח <b className="num">{t.score}</b> · {tensionLine(p.styleA, p.styleB)}</>}</> : <mark>בוחרים סגנון, והפרומפטים נכתבים לבד.</mark>}
         </p>
         <div className="acts">
+          <div className="lang" role="group" aria-label="שפת הפרומפטים">
+            <button className={'chip' + (lang === 'he' ? ' on' : '')} aria-pressed={lang === 'he'} onClick={() => setLang('he')}>עברית</button>
+            <button className={'chip' + (lang === 'en' ? ' on' : '')} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</button>
+          </div>
           <span className="count"><b className="num">{pr.images}</b>/9 תמונות</span>
           <button className="btn" onClick={copyAll}><Icon name="copy" size={16} />{copied === 'all' ? 'הועתקו תשעה' : 'העתקת כל התשעה'}</button>
           <a className="btn" href={'#/magazine/' + p.id}>למגזין</a>
@@ -79,13 +87,13 @@ export default function ProjectPage({ id }: { id?: string }) {
             <h2>{GROUPS[g]}</h2>
             <div className="cards">
               {ENGINES.filter((e) => e.group === g).map((e) => {
-                const edited = !!p.outputs[e.id]?.prompt;
+                const edited = !!p.outputs[e.id]?.[key];
                 return (
                   <article className={'card' + (p.outputs[e.id]?.image ? ' done' : '')} key={e.id}>
                     <header><Icon name={e.id} /><b>{e.he}</b>{edited && <span className="lvl">נערך ביד</span>}</header>
                     <ImageDrop projectId={p.id} url={p.outputs[e.id]?.image} label={'תמונה: ' + e.he} active={active === e.id} onActivate={() => setActive(e.id)}
                       onChange={(url) => setOut(e.id, { image: url })} />
-                    <button className="ptext" dir="ltr" onClick={() => setOpen(e.id)} title="לחיצה פותחת לעריכה">{promptOf(e.id, p)}</button>
+                    <button className={'ptext ' + dir} dir={dir} onClick={() => setOpen(e.id)} title="לחיצה פותחת לעריכה">{promptOf(e.id, p, lang)}</button>
                     <button className={'btn copy' + (copied === e.id ? ' ok' : '')} onClick={() => void doCopy(e.id)}><Icon name="copy" size={16} />{copied === e.id ? 'הועתק' : 'העתקה'}</button>
                   </article>
                 );
@@ -99,11 +107,11 @@ export default function ProjectPage({ id }: { id?: string }) {
         <div className="drawer" role="dialog" aria-label="עריכת פרומפט" onClick={(e) => { if (e.target === e.currentTarget) setOpen(null); }}>
           <div className="sheet">
             <header><Icon name={open} /><b>{ENGINES.find((e) => e.id === open)?.he}</b><button className="btn" onClick={() => setOpen(null)}>סגירה</button></header>
-            <textarea dir="ltr" value={promptOf(open, p)} aria-label="הפרומפט" maxLength={3000}
-              onChange={(e) => setOut(open, { prompt: e.target.value === buildPrompt(open, p) ? '' : e.target.value })} />
+            <textarea className={dir} dir={dir} value={promptOf(open, p, lang)} aria-label="הפרומפט" maxLength={3000}
+              onChange={(e) => setOut(open, { [key]: e.target.value === computed(open, p, lang) ? '' : e.target.value })} />
             <footer>
-              <Voice onText={(x) => setOut(open, { prompt: (promptOf(open, p) + ' ' + x).slice(0, 3000) })} />
-              {p.outputs[open]?.prompt && <button className="btn" onClick={() => setOut(open, { prompt: '' })}><Icon name="reset" size={16} />חזרה לפרומפט המחושב</button>}
+              <Voice onText={(x) => setOut(open, { [key]: (promptOf(open, p, lang) + ' ' + x).slice(0, 3000) })} />
+              {p.outputs[open]?.[key] && <button className="btn" onClick={() => setOut(open, { [key]: '' })}><Icon name="reset" size={16} />חזרה לפרומפט המחושב</button>}
               {p.outputs[open]?.image && <button className="btn" onClick={() => setOut(open, { image: '' })}>הסרת התמונה</button>}
               <span className="grow" />
               <button className={'btn primary' + (copied === open ? ' ok' : '')} onClick={() => void doCopy(open)}>{copied === open ? 'הועתק' : 'העתקה'}</button>

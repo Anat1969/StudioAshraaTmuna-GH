@@ -225,3 +225,10 @@ select { font: 500 15px var(--f-head); color: var(--ink); background: var(--soft
   .a4 { width: 210mm; min-height: 297mm; box-shadow: none; break-after: page; }
   @page { size: A4; margin: 0; }
 }
+
+/* שפת הפרומפטים: עברית מימין לשמאל ובגופן הגוף, אנגלית משמאל לימין וב-Mono. */
+.lang { display: flex; gap: 0; margin-inline-end: 8px; }
+.ptext.rtl, .sheet textarea.rtl { text-align: right; font-family: var(--f-body); }
+.ptext.rtl { font-size: 13px; line-height: 1.25; }
+.sheet textarea.rtl { font-size: 16px; }
+.he-prompt { background: var(--soft); padding: 12px; font-size: 14.5px; line-height: 1.55; }
