@@ -39,10 +39,14 @@ export function identity(a: string, b: string) {
   const A = styleById(a), B = styleById(b);
   if (!A || !B || a === b) return null;
   const O1 = ORIGIN[a], O2 = ORIGIN[b];
+  // שם נוצר אוטומטית מהמילה המייצגת של כל מקור, וממיקום הצירוף על מפת המתח. בלי עריכה ידנית.
+  const score = tension(a, b).score;
+  const name = score < 34 ? `${O1.noun} ו${O2.noun}` : score < 67 ? `${O1.noun} של ${O2.noun}` : `${O1.noun} מול ${O2.noun}`;
   return {
+    name,
     place: `${O1.place} × ${O2.place}`,
     world: `${A.he} × ${B.he}: ${tensionLine(a, b)}`,
-    meaning: `מפגש של ${O1.place} ושל ${O2.place} מוליד תפיסה משלה, שלא קיימת באף אחד מהשניים לבד.`,
+    meaning: `${name}: מפגש של ${O1.place} ושל ${O2.place} מוליד תפיסה משלה, שלא קיימת באף אחד מהשניים לבד.`,
     src: `${O1.src}; ${O2.src}`,
   };
 }

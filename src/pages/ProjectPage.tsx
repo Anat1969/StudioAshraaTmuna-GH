@@ -129,7 +129,7 @@ export default function ProjectPage({ id }: { id?: string }) {
 function IdentityBlock({ id }: { id: NonNullable<ReturnType<typeof identity>> }) {
   return (
     <div className="identity">
-      <p><b>זהות הצירוף</b> · {id.place}</p>
+      <p><b>{id.name}</b> · זהות הצירוף · {id.place}</p>
       <p>{id.world}</p>
       <p>{id.meaning}</p>
       <p className="mute">מקור למקום: {id.src}</p>
