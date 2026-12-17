@@ -119,7 +119,7 @@ select { font: 500 15px var(--f-head); color: var(--ink); background: var(--soft
 .plist a { display: grid; grid-template-columns: 40px 1fr 74px; gap: 10px; align-items: center; padding: 6px 4px; text-decoration: none; box-shadow: 0 1px 0 var(--line); transition: background .15s; }
 .plist a:hover { background: var(--soft); }
 .thumb { width: 40px; height: 40px; background: var(--soft); display: grid; place-items: center; overflow: hidden; }
-.thumb img { width: 100%; height: 100%; object-fit: cover; } .thumb em { font: 700 14px var(--f-num); font-style: normal; color: var(--mute); }
+.thumb img { width: 100%; height: auto; display: block; } .thumb em { font: 700 14px var(--f-num); font-style: normal; color: var(--mute); }
 .nm { display: grid; min-width: 0; } .nm b, .nm small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nm b { font-size: 14px; } .nm small { font-size: 12px; color: var(--mute); }
 .bar9 { position: relative; height: 16px; background: var(--soft); }
 .bar9 i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--ok); opacity: .85; }
@@ -143,14 +143,14 @@ select { font: 500 15px var(--f-head); color: var(--ink); background: var(--soft
 .chip:hover { transform: translateY(-1px); background: #ecebe6; }
 .chip.on { background: var(--ink); color: #fff; font-weight: 600; }
 .insp { display: grid; grid-template-columns: 62px minmax(0, 1fr) minmax(0, 1.618fr); gap: 6px 10px; align-items: start; }
-.insp .drop { aspect-ratio: 1; }
+.insp .drop { aspect-ratio: 1; } .insp .drop:has(img) { aspect-ratio: auto; }
 .poem { display: grid; gap: 3px; font-size: 14px; }
 .poem p:first-child { font-family: var(--f-head); font-weight: 600; }
 .drop { position: relative; background: var(--soft); display: grid; place-items: center; overflow: hidden; cursor: pointer; transition: background .15s, box-shadow .15s; }
 .drop:hover, .drop.over { background: #ecebe6; }
 .drop.active:not(.has) { box-shadow: 0 0 0 2px var(--accent) inset; }
 .drop.over { box-shadow: 0 0 0 3px var(--accent) inset; }
-.drop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.drop img { width: 100%; height: auto; display: block; }
 .drop .hint { font: 400 11px var(--f-mono); color: var(--mute); text-align: center; padding: 4px; }
 .drop .over-img { position: relative; background: rgba(255, 255, 255, .85); }
 .outputs { grid-area: outputs; display: grid; gap: 10px; min-width: 0; align-content: start; }
@@ -178,17 +178,17 @@ select { font: 500 15px var(--f-head); color: var(--ink); background: var(--soft
 .issues { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px; }
 .issues a { display: grid; gap: 4px; text-decoration: none; } .issues small { color: var(--mute); font-size: 12px; }
 .issues .cv { aspect-ratio: 210 / 297; background: var(--soft); overflow: hidden; box-shadow: 0 14px 30px -16px rgba(23, 25, 28, .45); transition: transform .2s; }
-.issues a:hover .cv { transform: translateY(-3px); } .issues img { width: 100%; height: 100%; object-fit: cover; }
+.issues a:hover .cv { transform: translateY(-3px); } .issues img { width: 100%; height: 100%; object-fit: contain; }
 .issue { display: grid; gap: 20px; justify-items: center; background: var(--soft); margin: -16px calc(-1 * clamp(12px, 2.2vw, 32px)) 0; padding: 16px 12px 32px; }
 .tools { display: flex; gap: 8px; flex-wrap: wrap; position: sticky; top: calc(var(--topbar-h) + 8px); z-index: 5; }
 .a4 { width: min(210mm, 100%); min-height: min(297mm, 141.4vw); background: #fff; padding: clamp(18px, 5vw, 16mm); display: grid; gap: 14px; align-content: start; box-shadow: 0 18px 40px -20px rgba(23, 25, 28, .4); }
 .a4 h1 { font-size: clamp(30px, 6vw, 52px); } .kick { font-size: 15px; } .kick .num { color: var(--accent); }
-.a4 .hero { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.a4 .hero { width: 100%; height: auto; display: block; }
 .ph { background: var(--soft); display: grid; place-items: center; color: var(--mute); font-size: 13px; aspect-ratio: 4 / 3; }
 .a4 .poem { font-size: 19px; gap: 6px; } .a4 .poem p:first-child { font-weight: 300; font-family: var(--f-body); }
 .spread { display: grid; gap: 16px; } .s-boards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .s-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); } .s-facade { grid-template-columns: 1fr; }
-.spread section { display: grid; gap: 6px; align-content: start; } .spread img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.s-boards img, .s-boards .ph { aspect-ratio: 3 / 4; } .s-facade img, .s-facade .ph { aspect-ratio: 16 / 9; }
+.spread section { display: grid; gap: 6px; align-content: start; } .spread img { width: 100%; height: auto; display: block; }
+.s-boards .ph { aspect-ratio: 3 / 4; } .s-facade .ph { aspect-ratio: 16 / 9; }
 .spread h2 { font-size: 16px; color: var(--ink); font-weight: 600; letter-spacing: 0; } .spread p { font-size: 14px; }
 .colophon { font-size: 12px; color: var(--mute); max-width: 210mm; }
 
@@ -217,7 +217,7 @@ select { font: 500 15px var(--f-head); color: var(--ink); background: var(--soft
   .g-boards .card, .g-rooms .card { grid-column: span 6; } .g-facade .card { grid-column: span 12; }
   .card .drop { height: 120px; }
   .trow { grid-template-columns: 1.3fr repeat(5, 1fr); } .trow > :last-child { display: none; }
-  .s-boards { grid-template-columns: 1fr; } .s-boards img, .s-boards .ph { aspect-ratio: 4 / 3; }
+  .s-boards { grid-template-columns: 1fr; } .s-boards .ph { aspect-ratio: 4 / 3; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .matrix.anim .cell { opacity: 1; } }
 @media print {
@@ -252,7 +252,7 @@ select { font: 500 15px var(--f-head); color: var(--ink); background: var(--soft
 
 /* גיליון: תמונת ההשראה והפרומפט שנכתב לתמונה */
 .origin { margin: 18px 0 0; display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 14px; align-items: end; }
-.origin img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; } .origin figcaption { font-size: 14px; color: var(--mute); }
+.origin img { width: 100%; height: auto; display: block; } .origin figcaption { font-size: 14px; color: var(--mute); }
 .orig summary { cursor: pointer; font-size: 12px; color: var(--mute); }
 .orig p { font-family: var(--f-mono); font-size: 11px; line-height: 1.5; text-align: left; color: var(--mute); margin: 4px 0 0; }
 @media print { .orig { display: none; } }
