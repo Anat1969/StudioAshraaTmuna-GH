@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AXES, STYLES, styleById, type EngineId } from '../data/styles';
-import { tension, ALL_PAIRS } from '../logic/prompt';
+import { tension, mix, ALL_PAIRS } from '../logic/prompt';
 import { uploadImage } from '../store';
 
 // אייקוני קו בשפה אחת: 24 על 24, עובי 1.5. האייקון על הכרטיס הוא המקרא של עצמו.
@@ -33,11 +33,10 @@ export function Rich({ text }: { text: string }) {
   return <>{text.split('**').map((t, i) => (i % 2 ? <mark key={i}>{t}</mark> : <span key={i}>{t}</span>))}</>;
 }
 
-const scale = (score: number) => `rgba(180, 83, 42, ${(0.06 + (score / 100) * 0.94).toFixed(2)})`;
 
 /**
- * מפת המתחים: כל 120 הצירופים במשולש אחד. הגוון הוא המתח (סקאלה רציפה אחת),
- * נקודה שחורה היא פרויקט קיים. שם הסגנון על האלכסון משרת גם את השורה וגם את העמודה.
+ * מפת המתחים: כל 120 הצירופים במשולש אחד. הצבע הוא הגוון שנולד ממיזוג שני הסגנונות,
+ * וגודל הריבוע הוא המתח ביניהם. נקודה היא פרויקט קיים. שם הסגנון על האלכסון משרת גם את השורה וגם את העמודה.
  */
 export function Matrix({ a, b, counts, onPick, animate = false, labels = true }: {
   a?: string; b?: string; counts?: Record<string, number>; onPick?: (a: string, b: string) => void; animate?: boolean; labels?: boolean;
@@ -59,15 +58,16 @@ export function Matrix({ a, b, counts, onPick, animate = false, labels = true }:
             return (
               <g key={T.id} className="cell" style={animate ? { animationDelay: `${(119 - rank(i, j)) * 22}ms` } : undefined}
                 onMouseEnter={() => setHover([i, j])} onClick={() => onPick?.(T.id, S.id)}>
-                <rect x={x(j) + 1} y={i * c + 1} width={c - 2} height={c - 2} fill={scale(t)} />
-                {on && <rect x={x(j) + 2.5} y={i * c + 2.5} width={c - 5} height={c - 5} fill="none" stroke="#17191C" strokeWidth="3" />}
-                {k > 0 && <circle cx={x(j) + c / 2} cy={i * c + c / 2} r="5" fill="#17191C" stroke="#fff" strokeWidth="1.5" />}
+                <rect className="hit" x={x(j)} y={i * c} width={c} height={c} fill={on ? '#17191C' : 'transparent'} />
+                {(() => { const side = 10 + (t / 100) * 34, o = (c - side) / 2; return <rect className="sq" x={x(j) + o} y={i * c + o} width={side} height={side} fill={mix(S.id, T.id)} />; })()}
+                {k > 0 && <circle cx={x(j) + c / 2} cy={i * c + c / 2} r="4.5" fill="#fff" stroke="#17191C" strokeWidth="2" />}
                 {onPick && <title>{`${T.he} × ${S.he}: מתח ${t}`}</title>}
               </g>
             );
           })}
+          <rect className="sw" x={x(i) + c - 16} y={i * c + c / 2 - 6} width="12" height="12" fill={S.color} style={animate ? { animationDelay: `${i * 60}ms` } : undefined} />
           {labels && (
-            <text x={x(i) + c - 8} y={i * c + c / 2 + 5} textAnchor="start" direction="rtl"
+            <text x={x(i) + c - 22} y={i * c + c / 2 + 5} textAnchor="start" direction="rtl"
               className={'mlab' + ((hover && (hover[0] === i || hover[1] === i)) || (sel && sel.includes(i)) ? ' on' : '')}>{S.he}</text>
           )}
         </g>
@@ -87,9 +87,9 @@ export function AxisBars({ a, b }: { a: string; b: string }) {
           <span className="axn">{ax.he}</span>
           <span className="axl">{ax.low}</span>
           <span className="axt">
-            {A && B && <i className="axspan" style={{ insetInlineStart: `${(Math.min(A.axes[i], B.axes[i]) + 2) * 25}%`, width: `${Math.abs(A.axes[i] - B.axes[i]) * 25}%` }} />}
-            {A && <i className="dot a" style={{ insetInlineStart: `${(A.axes[i] + 2) * 25}%` }} />}
-            {B && <i className="dot b" style={{ insetInlineStart: `${(B.axes[i] + 2) * 25}%` }} />}
+            {A && B && <i className="axspan" style={{ background: mix(a, b), insetInlineStart: `${(Math.min(A.axes[i], B.axes[i]) + 2) * 25}%`, width: `${Math.abs(A.axes[i] - B.axes[i]) * 25}%` }} />}
+            {A && <i className="dot a" style={{ insetInlineStart: `${(A.axes[i] + 2) * 25}%`, background: A.color }} />}
+            {B && <i className="dot b" style={{ insetInlineStart: `${(B.axes[i] + 2) * 25}%`, background: B.color }} />}
           </span>
           <span className="axl">{ax.high}</span>
         </div>
@@ -163,4 +163,16 @@ export async function copy(text: string) {
     const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
     const ok = document.execCommand('copy'); t.remove(); return ok;
   }
+}
+
+/** הצבע של שני הסגנונות, והגוון שנולד מהצירוף שלהם. */
+export function Blend({ a, b, big = false }: { a?: string; b?: string; big?: boolean }) {
+  const A = styleById(a), B = styleById(b);
+  if (!A && !B) return null;
+  return (
+    <span className={'blend' + (big ? ' big' : '')} role="img" aria-label={`צבע הצירוף של ${[A?.he, B?.he].filter(Boolean).join(' ו')}`}>
+      {A && <i style={{ background: A.color }} title={`${A.he}: ${A.colorName}`} />}
+      {A && B && A !== B && <><em>+</em><i style={{ background: B.color }} title={`${B.he}: ${B.colorName}`} /><em>=</em><i className="mx" style={{ background: mix(a, b) }} title="גוון הצירוף" /></>}
+    </span>
+  );
 }

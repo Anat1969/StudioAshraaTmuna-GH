@@ -1,6 +1,6 @@
 import { ENGINES, GROUPS, styleById } from '../data/styles';
-import { essay, poem, progress, tension, tensionLine, title } from '../logic/prompt';
-import { Icon, Rich } from '../components/bits';
+import { essay, mix, poem, progress, tension, tensionLine, title } from '../logic/prompt';
+import { Blend, Icon, Rich } from '../components/bits';
 import { useStore } from '../store';
 
 export default function Magazine({ id }: { id?: string }) {
@@ -12,15 +12,15 @@ export default function Magazine({ id }: { id?: string }) {
     return (
       <div className="maglist">
         <header className="head">
-          <h1>{withImg.length ? <><mark>{withImg.length} גיליונות</mark>, {total} תמונות שחזרו מהמנוע.</> : <>גיליון נולד <mark>כשהתמונה הראשונה חוזרת.</mark></>}</h1>
-          <p className="sub">כל פרויקט הוא גיליון: כריכה, שפה עיצובית, מרחב פנים וחזית. התמונות הן דמיון של מנוע תמונות, והטקסט הוא פרשנות של הכלי.</p>
+          <h1>{withImg.length ? <><mark>{withImg.length} גיליונות</mark> בספרייה, {total} תמונות שחזרו מהמנוע.</> : <>גיליון נולד <mark>כשהתמונה הראשונה חוזרת.</mark></>}</h1>
+          <p className="sub">כל פרויקט הוא גיליון: כריכה, שפה עיצובית, מרחב פנים וחזית, עם כתבה לכל תמונה. התמונות הן דמיון של מנוע תמונות, והטקסט הוא פרשנות של הכלי.</p>
         </header>
         <ul className="issues">
           {withImg.map((p) => {
             const img = p.outputs.mood?.image || Object.values(p.outputs).find((o) => o?.image)?.image || p.inspiration;
             return (
               <li key={p.id}><a href={'#/magazine/' + p.id}>
-                <span className="cv">{img && <img src={img} alt="" loading="lazy" />}</span>
+                <span className="cv" style={{ boxShadow: `0 6px 0 ${mix(p.styleA, p.styleB)}, 0 14px 30px -16px rgba(23, 25, 28, .45)` }}>{img && <img src={img} alt="" loading="lazy" />}</span>
                 <b>{title(p)}</b><small>גיליון {p.number} · {progress(p).images}/9</small>
               </a></li>
             );
@@ -43,12 +43,12 @@ export default function Magazine({ id }: { id?: string }) {
         <a className="btn" href={'#/p/' + p.id}>לעריכת הפרויקט</a>
         <button className="btn primary" onClick={() => window.print()}><Icon name="print" size={16} />הדפסה או PDF</button>
       </div>
-      <article className="a4 front">
+      <article className="a4 front" style={{ borderTop: `10px solid ${mix(p.styleA, p.styleB)}` }}>
         <p className="eyebrow">סטודיו השראה · גיליון {p.number}</p>
         <h1>{title(p)}</h1>
-        {A && B && A !== B && <p className="kick"><b>{A.he} × {B.he}</b> · מתח <b className="num">{t.score}</b> · {tensionLine(p.styleA, p.styleB)}</p>}
+        {A && B && A !== B && <p className="kick"><Blend a={p.styleA} b={p.styleB} /> <b>{A.he} × {B.he}</b> · מתח <b className="num">{t.score}</b> · {tensionLine(p.styleA, p.styleB)}</p>}
         {hero ? <img className="hero" src={hero} alt="" /> : <div className="hero ph">התמונה הראשונה תופיע כאן</div>}
-        <div className="poem">{poem(p).slice(1).map((l, i) => <p key={i}>{l}</p>)}</div>
+        <div className="poem">{poem(p).slice(A && B && A !== B ? 1 : 0).map((l, i) => <p key={i}>{l}</p>)}</div>
       </article>
       {(['boards', 'rooms', 'facade'] as const).map((g) => (
         <article className="a4" key={g}>

@@ -14,7 +14,7 @@ export const go = (path: string) => { window.location.hash = '#/' + path; };
 const TABS = [
   { id: 'open', he: 'פתיחה' },
   { id: 'studio', he: 'סטודיו' },
-  { id: 'magazine', he: 'מגזין' },
+  { id: 'magazine', he: 'ספרייה' },
   { id: 'sources', he: 'מקורות' },
 ];
 
