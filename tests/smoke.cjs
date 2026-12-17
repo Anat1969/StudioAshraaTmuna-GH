@@ -38,6 +38,8 @@ const ok = (c, m) => { console.log((c ? 'עבר  ' : 'נכשל ') + m); if (!c) 
   ok(await p.locator('.matrix .sq').first().evaluate((e) => e.getAttribute('fill')) !== await p.locator('.matrix .sq').nth(5).evaluate((e) => e.getAttribute('fill')), 'מפת המתחים: לכל צירוף גוון משלו');
   await p.goto(base + '/#/magazine'); await p.waitForTimeout(2500);
   ok(await p.locator('.issues li').count() >= 5, 'הספרייה: חמשת הפרויקטים מהאפליקציה הקודמת');
+  await p.goto(base + '/#/magazine/0c026f4b-5dcc-4d9c-ad2f-bcdce06a5743'); await p.waitForTimeout(2500);
+  ok(await p.locator('.origin img').count() === 1 && await p.locator('.orig').count() === 9, 'גיליון ישן: תמונת ההשראה ותשעת הפרומפטים המקוריים');
   // הבדיקה מנקה אחריה: מחיקה רכה של הפרויקט שנוצר
   await p.waitForTimeout(800);
   await p.evaluate(async (id) => { const K = 'sb_publishable_IkreG7naPa1h-d4kGp1gpA_sLU4tg5q'; await fetch('https://ktqmwpbzcnzkhjskqisy.supabase.co/rest/v1/rpc/aps_delete', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: id }) }); }, made);
