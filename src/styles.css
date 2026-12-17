@@ -162,7 +162,7 @@ select { font: 500 15px var(--f-head); color: var(--ink); background: var(--soft
 .card header b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card.done header svg { color: var(--ok); }
 .card .copy { grid-area: cp; padding: 4px 8px; font-size: 12px; }
-.card .drop { grid-area: im; height: clamp(92px, calc((100vh - 440px) / 3), 220px); }
+.card .drop { grid-area: im; aspect-ratio: 4 / 3; height: auto; } .card .drop:has(img) { aspect-ratio: auto; }
 .ptext { grid-area: pt; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: 400 11px/1.45 var(--f-mono); color: #4a4c52;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 32px; }
 .ptext:hover { color: var(--ink); background: var(--soft); }
@@ -215,7 +215,7 @@ select { font: 500 15px var(--f-head); color: var(--ink); background: var(--soft
   .project .head { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'back name' 'sub sub' 'acts acts'; row-gap: 8px; }
   .acts { flex-wrap: wrap; }
   .g-boards .card, .g-rooms .card { grid-column: span 6; } .g-facade .card { grid-column: span 12; }
-  .card .drop { height: 120px; }
+  .card .drop:not(:has(img)) { height: 120px; }
   .trow { grid-template-columns: 1.3fr repeat(5, 1fr); } .trow > :last-child { display: none; }
   .s-boards { grid-template-columns: 1fr; } .s-boards .ph { aspect-ratio: 4 / 3; }
 }
