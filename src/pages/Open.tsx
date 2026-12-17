@@ -1,4 +1,4 @@
-import { ALL_PAIRS, buildPrompt, tension, tensionLine } from '../logic/prompt';
+import { ALL_PAIRS, buildPromptHe, tension, tensionLine } from '../logic/prompt';
 import { styleById } from '../data/styles';
 import { AxisBars, Icon } from '../components/bits';
 
@@ -33,7 +33,7 @@ export default function Open() {
             <AxisBars a="brutalism" b="japandi" />
             <p className="mute">{tensionLine('brutalism', 'japandi')}</p>
           </div>
-          <p className="en" dir="ltr">{buildPrompt('living', { styleA: 'brutalism', styleB: 'japandi', tags: { materials: 'concrete', light: 'dramatic-direct' }, inspiration: '' })}</p>
+          <p className="he-prompt">{buildPromptHe('living', { styleA: 'brutalism', styleB: 'japandi', tags: { materials: 'concrete', light: 'dramatic-direct' }, inspiration: '' })}</p>
         </div>
       </section>
       <section className="how">

@@ -1,3 +1,4 @@
+import { AXIS_HE, CURATED_HE, STYLE_HE, TAG_HE } from '../data/he';
 import { AXES, CURATED, ENGINES, STYLES, TAGS, TAG_GROUPS, styleById, type EngineId, type Synth, type TagGroup } from '../data/styles';
 
 export type Project = {
@@ -5,7 +6,7 @@ export type Project = {
   name: string; styleA: string; styleB: string;
   tags: Partial<Record<TagGroup, string>>;
   inspiration: string;
-  outputs: Partial<Record<EngineId, { prompt?: string; image?: string }>>;
+  outputs: Partial<Record<EngineId, { prompt?: string; promptHe?: string; image?: string }>>;
 };
 
 export const pairKey = (a: string, b: string) => [a, b].sort().join('+');
@@ -111,7 +112,86 @@ export function buildPrompt(engine: EngineId, p: Pick<Project, 'styleA' | 'style
     `${r.view}, ${CAMERA}.`, COMPOSITION, 'Photorealistic architectural interior photography, magazine quality.']);
 }
 
-export const promptOf = (engine: EngineId, p: Project) => p.outputs[engine]?.prompt || buildPrompt(engine, p);
+export type Lang = 'he' | 'en';
+
+function synthHe(a: string, b: string): Synth | null {
+  const A = styleById(a), B = styleById(b);
+  if (!A && !B) return null;
+  if (!A || !B || a === b) {
+    const S = (A || B)!, h = STYLE_HE[S.id];
+    return { token: `${h.essence}, בשפה המרחבית של ${S.he}`, light: h.light, material: h.material, tension: `היגיון קומפוזיציוני של ${S.he}`, architect: `ברוח ${S.architect}` };
+  }
+  const cur = CURATED_HE[pairKey(a, b)];
+  if (cur) return cur;
+  const t = tension(a, b), ax = AXIS_HE[AXES[t.axis].id], aHigh = t.diffs[t.axis] > 0;
+  const ha = STYLE_HE[A.id], hb = STYLE_HE[B.id];
+  return {
+    token: `${ha.essence} בדיאלוג עם ${hb.essence}`,
+    light: `${ha.light}, מתמתן ב${hb.light}`,
+    material: `${ha.material}, ${hb.material}`,
+    tension: `${aHigh ? ax.high : ax.low} פוגש ${aHigh ? ax.low : ax.high}`,
+    architect: `ברוח ${A.architect} במפגש עם ${B.architect}`,
+  };
+}
+
+const CAMERA_HE = 'צולם ב-Hasselblad X2D 100C, עדשת Zeiss Otus 28mm f/1.4, צמצם f/8, ISO 100, אור טבעי, בלי מבזק, בלי HDR';
+const COMPOSITION_HE = 'קומפוזיציה: חוק השלישים, שכבות עומק מרחביות, עומק טבעי, אדריכלות נקייה.';
+const ROOM_HE: Record<string, { subject: string; view: string }> = {
+  living: { subject: 'פנים של סלון', view: 'פרספקטיבת פנים בגובה העיניים, 28 מ"מ, שתופסת את זרימת החלל' },
+  kitchen: { subject: 'פנים של מטבח', view: 'מבט שלושת־רבעי על המשטח והנפח, 35 מ"מ טילט־שיפט' },
+  bedroom: { subject: 'פנים של חדר שינה ראשי', view: 'זווית נמוכה מסף הכניסה אל עבר החלונות, 28 מ"מ' },
+  bathroom: { subject: 'פנים של חדר רחצה', view: 'פרט אדריכלי צפוף, 50 מ"מ, מיקוד בחומר ובאור' },
+};
+
+/** אותו פרומפט, בעברית. מבנה זהה לאנגלית, שדה מול שדה. */
+export function buildPromptHe(engine: EngineId, p: Pick<Project, 'styleA' | 'styleB' | 'tags' | 'inspiration'>): string {
+  const s = synthHe(p.styleA, p.styleB);
+  const tg = (g: TagGroup) => TAG_HE[p.tags[g] || ''] || '';
+  const m = tg('materials'), c = tg('palette'), l = tg('light'), w = tg('atmosphere');
+  const ref = p.inspiration ? p.inspiration + ' ' : '';
+  const core = [m, c, w].filter(Boolean).join(', ');
+
+  if (engine === 'materials') return ref + join([
+    'לוח דוגמאות חומרים אדריכלי, תקריב מונח שטוח, מבט על ב-90 מעלות.',
+    m && `החומר המוביל: ${m}.`, s && `פלטת החומרים: ${s.material}.`, c && `נטייה צבעונית: ${c}.`,
+    'מחקר משטחים מישושי: סיבים, מרקם, אי-שלמות, עורקים ואריגה גלויים.',
+    'בלי הקשר של חדר, בלי רהיטים, בלי נוכחות אנושית. הפשטה חומרית טהורה.',
+    'צולם ב-Phase One IQ4 150MP, עדשת מקרו 100 מ"מ, צמצם f/11, אור סטודיו מפוזר, בלי צללים.',
+    'צילום חומרים מערכתי, באיכות מגזין Dezeen, חד במיוחד.']);
+  if (engine === 'colors') return ref + join([
+    'לוח מחקר של שדות צבע אדריכליים, קומפוזיציה טונלית טהורה.',
+    c && `הפלטה השלטת: ${c}.`, s && `רגישות צבעונית שנגזרת מ: ${s.token}.`, w && `גוון האווירה: ${w}.`, l && `התנהגות האור: ${l}.`,
+    'מערך צבע אדריכלי מופשט: טיח צבוע, קירות שטופי צבע, גושי צבע.',
+    'בלי מרקמים, בלי רהיטים, בלי אנשים. מישורי צבע שטוחים עם מדרג אור עדין.',
+    'צולם ב-Hasselblad X2D, 60 מ"מ, צמצם f/5.6, סופטבוקס, בלי צללים קשים.',
+    'קומפוזיציה של תורת הצבע, דיוק טיפוגרפי שווייצרי, כתבת צבע בסגנון Architectural Digest.']);
+  if (engine === 'mood') return ref + join([
+    'לוח אווירה אדריכלי קולנועי: אווירה מרחבית, קנה מידה אנושי, תהודה רגשית.',
+    s && `הנרטיב העיצובי: ${s.token}, ${s.tension}.`, w && `תחושת המרחב: ${w}.`, l ? `תנאי התאורה: ${l}.` : s && `תנאי התאורה: ${s.light}.`,
+    s && `הפניה אדריכלית: ${s.architect}.`,
+    'פרגמנט פנים מעורר: עומק, צל, מסתורין, תחושה של חיים במקום.',
+    'עומק שדה רדוד, קווים מובילים, מותר אובך אווירתי. מותרים עקבות של מגורים.',
+    'צולם ב-Leica SL3, עדשת Summilux 50 מ"מ f/1.4, אור זמין בלבד.',
+    'צילום אדריכלי קולנועי, כתבת אווירה בסגנון מגזין Wallpaper*.']);
+  if (engine === 'private' || engine === 'building') {
+    const priv = engine === 'private';
+    return ref + join([
+      `${priv ? 'חזית של בית מגורים פרטי' : 'חזית של בניין מסחרי'}, ${s?.token || ''}.`,
+      core && core + '.', s && `${s.architect}, ${s.tension}.`, s && s.material + '.',
+      `${l || s?.light || 'אור טבעי שקול'}, ${priv ? 'קנה מידה ביתי ואינטימי, נפחים בפרופורציה אנושית' : 'קנה מידה אדריכלי מונומנטלי, פרופורציות אזרחיות'}.`,
+      `מבט חוץ אדריכלי, ${priv ? 'קנה מידה של מגורים' : 'פרופורציות אזרחיות'}, ${CAMERA_HE}.`,
+      COMPOSITION_HE, 'צילום אדריכלי פוטוריאליסטי, באיכות מגזין.']);
+  }
+  const r = ROOM_HE[engine];
+  return ref + join([
+    `${r.subject}, ${s?.token || ''}.`, core && core + '.', s && `${s.architect}, ${s.tension}.`, s && s.material + '.',
+    `${l || s?.light || 'אור טבעי שקול'}, קנה מידה ביתי ואינטימי, נפחים בפרופורציה אנושית.`,
+    `${r.view}, ${CAMERA_HE}.`, COMPOSITION_HE, 'צילום פנים אדריכלי פוטוריאליסטי, באיכות מגזין.']);
+}
+
+export const computed = (engine: EngineId, p: Pick<Project, 'styleA' | 'styleB' | 'tags' | 'inspiration'>, lang: Lang) => (lang === 'he' ? buildPromptHe(engine, p) : buildPrompt(engine, p));
+export const overrideKey = (lang: Lang) => (lang === 'he' ? 'promptHe' : 'prompt') as 'promptHe' | 'prompt';
+export const promptOf = (engine: EngineId, p: Project, lang: Lang = 'en') => p.outputs[engine]?.[overrideKey(lang)] || computed(engine, p, lang);
 
 export function title(p: Pick<Project, 'name' | 'styleA' | 'styleB' | 'number'>) {
   if (p.name) return p.name;
