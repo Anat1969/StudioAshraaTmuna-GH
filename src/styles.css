@@ -249,3 +249,10 @@ select { font: 500 15px var(--f-head); color: var(--ink); background: var(--soft
 .dot.b { box-shadow: 0 0 0 1.5px var(--ink); border-radius: 50%; }
 .maglist .head, .issue .head { grid-area: auto; }
 .issues { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+
+/* גיליון: תמונת ההשראה והפרומפט שנכתב לתמונה */
+.origin { margin: 18px 0 0; display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 14px; align-items: end; }
+.origin img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; } .origin figcaption { font-size: 14px; color: var(--mute); }
+.orig summary { cursor: pointer; font-size: 12px; color: var(--mute); }
+.orig p { font-family: var(--f-mono); font-size: 11px; line-height: 1.5; text-align: left; color: var(--mute); margin: 4px 0 0; }
+@media print { .orig { display: none; } }

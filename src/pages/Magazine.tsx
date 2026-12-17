@@ -49,6 +49,12 @@ export default function Magazine({ id }: { id?: string }) {
         {A && B && A !== B && <p className="kick"><Blend a={p.styleA} b={p.styleB} /> <b>{A.he} × {B.he}</b> · מתח <b className="num">{t.score}</b> · {tensionLine(p.styleA, p.styleB)}</p>}
         {hero ? <img className="hero" src={hero} alt="" /> : <div className="hero ph">התמונה הראשונה תופיע כאן</div>}
         <div className="poem">{poem(p).slice(A && B && A !== B ? 1 : 0).map((l, i) => <p key={i}>{l}</p>)}</div>
+        {p.inspiration && p.inspiration !== hero && (
+          <figure className="origin">
+            <img src={p.inspiration} alt="תמונת ההשראה" loading="lazy" />
+            <figcaption><b>תמונת ההשראה.</b> ממנה נולד הפרויקט, וכל תשע התמונות הן תשובה אליה.</figcaption>
+          </figure>
+        )}
       </article>
       {(['boards', 'rooms', 'facade'] as const).map((g) => (
         <article className="a4" key={g}>
@@ -59,6 +65,12 @@ export default function Magazine({ id }: { id?: string }) {
                 {p.outputs[e.id]?.image ? <img src={p.outputs[e.id]!.image} alt={e.he} loading="lazy" /> : <div className="ph"><Icon name={e.id} size={22} /></div>}
                 <h2>{e.he}</h2>
                 <p><Rich text={essay(e.id, p)} /></p>
+                {p.outputs[e.id]?.prompt && (
+                  <details className="orig">
+                    <summary>הפרומפט שנכתב לתמונה</summary>
+                    <p dir="ltr">{p.outputs[e.id]!.prompt!.replace(/^\S*\/api\/images\?key=\S+\s+/, '')}</p>
+                  </details>
+                )}
               </section>
             ))}
           </div>
