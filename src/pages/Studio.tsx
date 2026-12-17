@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { STYLES, CURATED, styleById } from '../data/styles';
-import { ALL_PAIRS, pairKey, progress, synth, tension, tensionLine, title } from '../logic/prompt';
-import { AxisBars, Matrix } from '../components/bits';
+import { ALL_PAIRS, mix, pairKey, progress, synth, tension, tensionLine, title } from '../logic/prompt';
+import { AxisBars, Blend, Matrix } from '../components/bits';
 import { create, useStore } from '../store';
 import { go } from '../App';
 
@@ -29,13 +29,14 @@ export default function Studio() {
             ? <>120 צירופים מחכים. <mark>הראשון שלך עוד לא נבחר.</mark></>
             : <><mark>{explored} מתוך 120</mark> צירופים כבר נחקרו, ב-{projects.length} פרויקטים.</>}
         </h1>
-        <p className="sub">כל משבצת היא צירוף של שני סגנונות. ככל שהיא כהה, המתח ביניהם גבוה. המתוח ביותר: <b>{styleById(top.a)?.he} × {styleById(top.b)?.he}</b>. המתח מחושב מדירוג שהוא פרשנות של הכלי (<a href="#/sources">איך</a>).</p>
+        <p className="sub">לכל סגנון צבע משלו, וכל צירוף מוליד גוון חדש. ככל שהריבוע גדול, המתח בין השניים גבוה. המתוח ביותר: <b>{styleById(top.a)?.he} × {styleById(top.b)?.he}</b>. המתח מחושב מדירוג שהוא פרשנות של הכלי (<a href="#/sources">איך</a>).</p>
       </header>
 
       <section className="focus">
         <Matrix a={a} b={b} counts={counts} onPick={(x, y) => { setA(x); setB(y); }} />
         <div className="legend" aria-label="מקרא">
-          <span className="ramp" /><span>מתח נמוך</span><span className="grow" /><span>מתח גבוה</span>
+          <span className="sz s1" /><span className="sz s2" /><span className="sz s3" /><span>גודל: מתח</span>
+          <span className="lg-mix" /><span>צבע: מיזוג שני הסגנונות</span>
           <span className="pdot" /><span>פרויקט קיים</span>
         </div>
       </section>
@@ -51,9 +52,10 @@ export default function Studio() {
               <select value={b} onChange={(e) => setB(e.target.value)}>{STYLES.map((x) => <option key={x.id} value={x.id}>{x.he}</option>)}</select>
             </label>
           </div>
-          <div className="score"><b>{t.score}</b><span>מתח, מתוך 100<br /><strong>{tensionLine(a, b) || 'אותו סגנון פעמיים: בלי מתח'}</strong></span></div>
+          <Blend a={a} b={b} big />
+          <div className="score"><b style={{ color: mix(a, b) }}>{t.score}</b><span>מתח, מתוך 100<br /><strong>{tensionLine(a, b) || 'אותו סגנון פעמיים: בלי מתח'}</strong></span></div>
           <AxisBars a={a} b={b} />
-          <p className="lines"><b>{A?.he}</b>: {A?.line}. <b>{B?.he}</b>: {B?.line}.</p>
+          <p className="lines"><b>{A?.he}</b>: {A?.line}, {A?.colorName}. <b>{B?.he}</b>: {B?.line}, {B?.colorName}.</p>
           {s && <p className="en" dir="ltr">{s.token}. {s.tension}.</p>}
           <p className="tagline"><span className="lvl">{CURATED[pairKey(a, b)] ? 'סינתזה שנכתבה ביד' : 'סינתזה מחושבת'}</span>{here.length > 0 && <span className="lvl dark">{here.length} פרויקטים בצירוף הזה</span>}</p>
           <button className="btn primary" onClick={start}>פרויקט חדש מהצירוף הזה</button>
@@ -70,8 +72,8 @@ export default function Studio() {
               return (
                 <li key={p.id}>
                   <a href={'#/p/' + p.id} onMouseEnter={() => { if (p.styleA && p.styleB) { setA(p.styleA); setB(p.styleB); } }}>
-                    <span className="thumb">{img ? <img src={img} alt="" loading="lazy" /> : <em>{p.number}</em>}</span>
-                    <span className="nm"><b>{title(p)}</b><small>{[styleById(p.styleA)?.he, styleById(p.styleB)?.he].filter(Boolean).join(' × ') || 'עוד לא נבחר צירוף'}</small></span>
+                    <span className="thumb" style={{ boxShadow: `4px 0 0 ${mix(p.styleA, p.styleB)}` }}>{img ? <img src={img} alt="" loading="lazy" /> : <em>{p.number}</em>}</span>
+                    <span className="nm"><b>{title(p)}</b><small>{[styleById(p.styleA)?.he, styleById(p.styleB)?.he].filter(Boolean).join(' × ') || (p.inspiration ? 'מתמונת השראה, בלי צירוף' : 'עוד לא נבחר צירוף')}</small></span>
                     <span className="bar9" title={`${pr.images} מתוך 9 תמונות`}><i style={{ width: `${(pr.images / 9) * 100}%` }} /><em>{pr.images}/9</em></span>
                   </a>
                 </li>

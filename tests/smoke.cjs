@@ -18,6 +18,7 @@ const ok = (c, m) => { console.log((c ? 'עבר  ' : 'נכשל ') + m); if (!c) 
   ok((await p.locator('.score b').innerText()) === '49', 'ברוטליזם × ג\'פנדי: מתח 49');
   await p.locator('.pair .btn.primary').click(); await p.waitForTimeout(600);
   ok(/#\/p\//.test(p.url()), 'פרויקט חדש נפתח מהצירוף');
+  const made = p.url().split('/p/')[1];
   ok(await p.locator('.card').count() === 9, 'תשעה כרטיסי פרומפט');
   const before = await p.locator('.card .ptext').nth(3).innerText();
   ok(/Tadao Ando/.test(await p.locator('.card .ptext').nth(3).evaluate((e) => e.textContent)), 'סינתזה שנכתבה ביד נכנסת לפרומפט');
@@ -33,7 +34,13 @@ const ok = (c, m) => { console.log((c ? 'עבר  ' : 'נכשל ') + m); if (!c) 
   ok(await p.locator('.namebox .voice').count() === 1, 'שדה השם: כפתור הקלטה');
   await p.locator('.card .ptext').nth(0).click();
   ok(await p.locator('.sheet textarea').count() === 1 && await p.locator('.sheet .voice').count() === 1, 'עריכת פרומפט: שדה וכפתור הקלטה');
-  for (const r of ['open', 'magazine', 'sources']) { await p.goto(base + '/#/' + r); await p.waitForTimeout(400); ok(await p.locator('h1').count() >= 1, 'הדף נטען: ' + r); }
+  for (const r of ['open', 'magazine', 'sources']) { await p.goto(base + '/#/' + r); await p.waitForTimeout(400); if (r === 'sources') await p.goto(base + '/#/studio'); ok(await p.locator('h1').count() >= 1, 'הדף נטען: ' + r); }
+  ok(await p.locator('.matrix .sq').first().evaluate((e) => e.getAttribute('fill')) !== await p.locator('.matrix .sq').nth(5).evaluate((e) => e.getAttribute('fill')), 'מפת המתחים: לכל צירוף גוון משלו');
+  await p.goto(base + '/#/magazine'); await p.waitForTimeout(2500);
+  ok(await p.locator('.issues li').count() >= 5, 'הספרייה: חמשת הפרויקטים מהאפליקציה הקודמת');
+  // הבדיקה מנקה אחריה: מחיקה רכה של הפרויקט שנוצר
+  await p.waitForTimeout(800);
+  await p.evaluate(async (id) => { const K = 'sb_publishable_IkreG7naPa1h-d4kGp1gpA_sLU4tg5q'; await fetch('https://ktqmwpbzcnzkhjskqisy.supabase.co/rest/v1/rpc/aps_delete', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: id }) }); }, made);
   ok(errs.length === 0, 'אין שגיאות בדפדפן ' + errs.join(' | '));
   await b.close();
   process.exit(fail ? 1 : 0);
