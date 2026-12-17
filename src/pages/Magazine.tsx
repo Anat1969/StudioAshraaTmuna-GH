@@ -1,5 +1,5 @@
 import { ENGINES, GROUPS, styleById } from '../data/styles';
-import { essay, mix, poem, progress, tension, tensionLine, title } from '../logic/prompt';
+import { essay, identity, mix, poem, progress, tension, tensionLine, title } from '../logic/prompt';
 import { Blend, Icon, Rich } from '../components/bits';
 import { useStore } from '../store';
 
@@ -47,6 +47,7 @@ export default function Magazine({ id }: { id?: string }) {
         <p className="eyebrow">סטודיו השראה · גיליון {p.number}</p>
         <h1>{title(p)}</h1>
         {A && B && A !== B && <p className="kick"><Blend a={p.styleA} b={p.styleB} /> <b>{A.he} × {B.he}</b> · מתח <b className="num">{t.score}</b> · {tensionLine(p.styleA, p.styleB)}</p>}
+        {identity(p.styleA, p.styleB) && <p className="identity"><b>זהות הצירוף:</b> {identity(p.styleA, p.styleB)!.meaning} <span className="mute">({identity(p.styleA, p.styleB)!.place})</span></p>}
         {hero ? <img className="hero" src={hero} alt="" /> : <div className="hero ph">התמונה הראשונה תופיע כאן</div>}
         <div className="poem">{poem(p).slice(A && B && A !== B ? 1 : 0).map((l, i) => <p key={i}>{l}</p>)}</div>
         {p.inspiration && p.inspiration !== hero && (

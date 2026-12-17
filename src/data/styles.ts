@@ -131,3 +131,23 @@ export const ENGINES: Engine[] = [
   { id: 'building', he: 'בניין, חוץ', group: 'facade' },
 ];
 export const GROUPS: Record<Engine['group'], string> = { boards: 'שפה עיצובית', rooms: 'מרחב פנים', facade: 'חזית' };
+
+/** מקום הנחלה של כל סגנון: איפה ומתי נולד, והמקור שמגבה את זה. עובדה עם מקור, או הכללה מסומנת. */
+export const ORIGIN: Record<string, { place: string; src: string }> = {
+  brutalism: { place: 'לונדון, שנות ה-50', src: 'Reyner Banham, The New Brutalism, 1966' },
+  japandi: { place: 'יפן וסקנדינביה', src: 'מונח שוק מהעשור השני של המאה ה-21, אין מקור יחיד (הכללה)' },
+  'wabi-sabi': { place: 'יפן, טקס התה ותפיסת הזן', src: 'Leonard Koren, Wabi-Sabi for Artists, Designers, Poets & Philosophers, 1994' },
+  bauhaus: { place: 'ויימר ודסאו, גרמניה, 1919', src: 'מניפסט הבאוהאוס של ולטר גרופיוס, 1919' },
+  deconstructivism: { place: 'ארצות הברית, MoMA 1988', src: 'Deconstructivist Architecture, MoMA, 1988' },
+  'new-minimalism': { place: 'טסין, שוויץ, שנות ה-80', src: 'אסכולת טסין (Ticino), שנות ה-80 (הכללה)' },
+  scandinavian: { place: 'המדינות הנורדיות, תערוכת סטוקהולם 1930', src: 'Stockholm Exhibition, 1930' },
+  mediterranean: { place: 'אגן הים התיכון, בנייה מקומית לאורך דורות', src: 'בנייה מקומית (vernacular) לאורך דורות, ללא מקור יחיד (הכללה)' },
+  'industrial-loft': { place: 'ניו יורק, סוהו, שנות ה-60 וה-70', src: 'המרת מבני תעשייה לסטודיו ולמגורים בסוהו (הכללה)' },
+  'organic-modern': { place: 'ארצות הברית, בית על המפל, 1935', src: 'Frank Lloyd Wright, Fallingwater, 1935' },
+  'high-tech': { place: 'לונדון ופריז, שנות ה-70', src: 'Centre Pompidou, פריז, 1977' },
+  'tropical-modern': { place: 'סרי לנקה ודרום אסיה, מאמצע המאה ה-20', src: 'עבודתו של Geoffrey Bawa בסרי לנקה' },
+  'critical-regionalism': { place: 'אירופה, שנות ה-80', src: 'Kenneth Frampton, Towards a Critical Regionalism, 1983' },
+  biophilic: { place: 'ארצות הברית, שנות ה-80', src: 'Edward O. Wilson, Biophilia, 1984' },
+  'art-deco': { place: 'פריז, 1925', src: 'Exposition Internationale des Arts Décoratifs, פריז 1925' },
+  'neo-classical': { place: 'רומא ופריז, המאה ה-18', src: 'תנועת הניאו-קלאסיציזם, המאה ה-18 (הכללה)' },
+};
