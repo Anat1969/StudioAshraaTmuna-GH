@@ -256,3 +256,7 @@ select { font: 500 15px var(--f-head); color: var(--ink); background: var(--soft
 .orig summary { cursor: pointer; font-size: 12px; color: var(--mute); }
 .orig p { font-family: var(--f-mono); font-size: 11px; line-height: 1.5; text-align: left; color: var(--mute); margin: 4px 0 0; }
 @media print { .orig { display: none; } }
+
+/* זהות הצירוף: תפיסה חדשה שנולדת במפגש, לא ממוצע */
+.identity { margin: 10px 0; padding: 10px 14px; border-inline-start: 3px solid var(--ink); font-size: 14px; display: grid; gap: 4px; }
+.identity p { margin: 0; }

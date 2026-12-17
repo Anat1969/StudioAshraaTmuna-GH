@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ENGINES, GROUPS, STYLES, TAGS, TAG_GROUPS, styleById, type EngineId } from '../data/styles';
-import { computed, overrideKey, poem, progress, promptOf, tension, tensionLine, title, type Lang, type Project } from '../logic/prompt';
+import { computed, overrideKey, poem, progress, promptOf, identity, tension, tensionLine, title, type Lang, type Project } from '../logic/prompt';
 import { AxisBars, Blend, Icon, ImageDrop, Voice, copy } from '../components/bits';
 import { update, useStore } from '../store';
 
@@ -34,6 +34,7 @@ export default function ProjectPage({ id }: { id?: string }) {
             onChange={(e) => set({ name: e.target.value })} />
           <Voice onText={(x) => set({ name: (p.name + ' ' + x).trim().slice(0, 80) })} />
         </div>
+        {identity(p.styleA, p.styleB) && <IdentityBlock id={identity(p.styleA, p.styleB)!} />}
         <p className="sub">
           <Blend a={p.styleA} b={p.styleB} />
           {pair ? <><b>{pair}</b>{p.styleA && p.styleB && p.styleA !== p.styleB && <> · מתח <b className="num">{t.score}</b> · {tensionLine(p.styleA, p.styleB)}</>}</> : <mark>בוחרים סגנון, והפרומפטים נכתבים לבד.</mark>}
@@ -120,6 +121,18 @@ export default function ProjectPage({ id }: { id?: string }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** זהות הצירוף: מקום המפגש, התפיסה החדשה והמקור. */
+function IdentityBlock({ id }: { id: NonNullable<ReturnType<typeof identity>> }) {
+  return (
+    <div className="identity">
+      <p><b>זהות הצירוף</b> · {id.place}</p>
+      <p>{id.world}</p>
+      <p>{id.meaning}</p>
+      <p className="mute">מקור למקום: {id.src}</p>
     </div>
   );
 }

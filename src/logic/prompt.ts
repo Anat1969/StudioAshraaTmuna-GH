@@ -1,5 +1,5 @@
 import { AXIS_HE, CURATED_HE, STYLE_HE, TAG_HE } from '../data/he';
-import { AXES, CURATED, ENGINES, STYLES, TAGS, TAG_GROUPS, styleById, type EngineId, type Synth, type TagGroup } from '../data/styles';
+import { AXES, CURATED, ENGINES, ORIGIN, STYLES, TAGS, TAG_GROUPS, styleById, type EngineId, type Synth, type TagGroup } from '../data/styles';
 
 export type Project = {
   id: string; number: number; updatedAt: number;
@@ -32,6 +32,19 @@ export function mix(a?: string, b?: string): string {
   if (!A || !B) return A || B || '#d9d7d1';
   const x = rgb(A), y = rgb(B);
   return '#' + x.map((v, i) => Math.round(gam((lin(v) + lin(y[i])) / 2) * 255).toString(16).padStart(2, '0')).join('');
+}
+
+/** זהות הצירוף: לא ממוצע של שני הסגנונות, אלא תפיסה חדשה שנולדת במפגש של מקומותיהם. פרשנות של הכלי. */
+export function identity(a: string, b: string) {
+  const A = styleById(a), B = styleById(b);
+  if (!A || !B || a === b) return null;
+  const O1 = ORIGIN[a], O2 = ORIGIN[b];
+  return {
+    place: `${O1.place} × ${O2.place}`,
+    world: `${A.he} × ${B.he}: ${tensionLine(a, b)}`,
+    meaning: `מפגש של ${O1.place} ושל ${O2.place} מוליד תפיסה משלה, שלא קיימת באף אחד מהשניים לבד.`,
+    src: `${O1.src}; ${O2.src}`,
+  };
 }
 
 /** משפט המתח בעברית: הציר שבו שני הסגנונות הכי רחוקים. */
